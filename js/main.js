@@ -5,6 +5,7 @@ import { analyze, SEVERITY, SEV_ORDER } from './engine.js';
 import { loadSettings, saveSettings, loadRoster, saveRoster, parseRoster } from './settings.js';
 import { esc, cleanInvisible } from './util/text.js';
 import { refineText } from './refine.js';
+import { buildClaudePrompt } from './ask-claude.js';
 import { tooltipHTML } from './ui/common.js';
 import { renderStudentView, updateFieldCard, studentListElement, studentTopElement } from './ui/student-view.js';
 import { renderClassView } from './ui/class-view.js';
@@ -232,6 +233,30 @@ document.addEventListener('click', (e) => {
       f.text = refineText(f.text).text;
       app.refining.delete(t.dataset.key);
       rerun(); render(); toast('다듬은 예시를 적용했어요. ‘되돌리기’로 원래 글로 돌아갈 수 있어요.');
+      return;
+    }
+    case 'ask-claude': {
+      const s = app.state.students.get(+t.dataset.no);
+      const f = s?.field(t.dataset.key);
+      if (!f) return;
+      // 세션에서 처음 한 번만 안내
+      if (!app.askNoticeShown) {
+        const ok = confirm(
+          'Claude에 물어볼 질문 글을 복사해요.\n\n' +
+          '· 이 앱은 아무 데도 보내지 않아요. 클립보드에 복사만 해요.\n' +
+          '· claude.ai에 붙여넣으면 그 글은 Anthropic 서버로 전송돼요.\n' +
+          '· 학생 이름은 ○○로 가리지만, 글 내용은 학생 기록이에요. 학교·교육청의 생성형 AI 지침을 확인하세요.\n' +
+          '· AI가 쓴 문장을 나이스에 그대로 넣지 말고 참고만 하세요.\n\n복사할까요?',
+        );
+        if (!ok) return;
+        app.askNoticeShown = true;
+      }
+      const { text, masked } = buildClaudePrompt(app, s, f);
+      const noNames = !app.result.ctx.roster.size;
+      navigator.clipboard.writeText(text).then(
+        () => toast(noNames ? '복사했어요. 명렬표가 없어 이름을 가리지 못했으니 붙여넣기 전에 확인하세요.' : `복사했어요 (이름 ${masked}곳 ○○ 처리). claude.ai 채팅에 붙여넣으세요.`),
+        () => toast('복사하지 못했어요.'),
+      );
       return;
     }
     case 'revert': {

@@ -74,6 +74,7 @@ function headerMeta(app, f, s) {
       ${f.text.trim() ? `<button type="button" class="small" data-act="refine" data-key="${esc(f.key)}" title="규칙 기반 다듬은 예시 (AI 미사용)">${app.refining.has(f.key) ? '다듬기 닫기' : '✨ 다듬기'}</button>` : ''}
       <button type="button" class="small" data-act="edit" data-key="${esc(f.key)}">${app.editing.has(f.key) ? '편집 끝' : '✏ 편집'}</button>
       <button type="button" class="small" data-act="copy" data-no="${s.no}" data-key="${esc(f.key)}">복사</button>
+      ${f.text.trim() ? `<button type="button" class="small" data-act="ask-claude" data-no="${s.no}" data-key="${esc(f.key)}" title="이름을 ○○로 가린 질문 글을 복사해요. claude.ai 채팅에 붙여넣으세요. (앱은 아무 데도 보내지 않아요)">🤖 Claude용 복사</button>` : ''}
     </span>`;
 }
 
