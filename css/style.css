@@ -198,3 +198,15 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 13.5px; }
   .p-findings li { margin: 1px 0; }
   .p-note { font-size: 9pt; color: #555; }
 }
+
+/* 다듬은 예시 (규칙 기반) */
+.refine { margin-top: 8px; background: #f3fbf5; border: 1px solid #bfe3c9; border-radius: 8px; padding: 8px 12px; }
+.refine-head { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #22663a; margin-bottom: 4px; }
+.refine-head .muted { font-weight: 400; font-size: 12px; }
+.refine-head button { margin-left: auto; }
+.refine del, .refine-list del { background: #fde2e2; color: #a33; text-decoration: line-through; border-radius: 2px; }
+.refine ins, .refine-list ins { background: #c9f0d5; color: #17642f; text-decoration: none; border-radius: 2px; }
+.refine details { font-size: 13px; margin-top: 4px; }
+.refine-list { margin: 4px 0; padding-left: 18px; }
+.refine-remain { font-size: 13px; margin-top: 6px; border-top: 1px dashed #bfe3c9; padding-top: 4px; }
+.refine-remain ul { margin: 2px 0; padding-left: 18px; }

@@ -11,9 +11,9 @@ const NARR = ['창체', '교과', '행발'];
 /** 상호명 정규식 목록 [{rx, generic, name}] */
 export const BRAND_MATCHERS = BRANDS.flatMap((b) =>
   b.names.map((n) => {
-    if (n instanceof RegExp) return { rx: new RegExp(n.source, 'g'), generic: b.generic };
+    if (n instanceof RegExp) return { rx: new RegExp(n.source, 'g'), generic: b.generic, replace: b.replace };
     const ascii = /^[\x20-\x7e]+$/.test(n);
-    return { rx: ascii ? new RegExp(`\\b${escapeRe(n)}\\b`, 'gi') : new RegExp(escapeRe(n), 'g'), generic: b.generic };
+    return { rx: ascii ? new RegExp(`\\b${escapeRe(n)}\\b`, 'gi') : new RegExp(escapeRe(n), 'g'), generic: b.generic, replace: b.replace };
   }),
 );
 const BRAND_EN = new Set(BRANDS.flatMap((b) => b.names.filter((n) => typeof n === 'string' && /^[A-Za-z]+$/.test(n)).map((n) => n.toLowerCase())));

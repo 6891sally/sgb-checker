@@ -129,3 +129,21 @@ export function dateNum(str) {
 }
 export const fmtDate = (n) =>
   n ? `${Math.floor(n / 10000)}.${String(Math.floor(n / 100) % 100).padStart(2, '0')}.${String(n % 100).padStart(2, '0')}.` : '';
+
+/** 보이지 않는 문자 정리: NBSP·전각공백·탭 → 공백, 폭 없는 문자 제거, NFC 정규화, 앞뒤 공백 제거 */
+const CH = (...codes) => String.fromCharCode(...codes);
+const RE_SPACE_LIKE = new RegExp(`[${CH(0xa0, 0x3000, 9)}]`, 'g');
+const RE_ZERO_WIDTH = new RegExp(`[${CH(0x200b, 0x200c, 0x200d, 0x2060, 0xfeff)}]`, 'g');
+const RE_LINE_SEP = new RegExp(`[${CH(0x2028, 0x2029)}]`, 'g');
+const RE_CONTROL = new RegExp(`[${CH(0)}-${CH(8)}${CH(11)}${CH(12)}${CH(14)}-${CH(31)}${CH(127)}-${CH(159)}]`, 'g');
+export function cleanInvisible(text) {
+  return String(text ?? '')
+    .normalize('NFC')
+    .replace(RE_SPACE_LIKE, ' ')
+    .replace(RE_ZERO_WIDTH, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(RE_LINE_SEP, '\n')
+    .replace(RE_CONTROL, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\s+|\s+$/g, '');
+}

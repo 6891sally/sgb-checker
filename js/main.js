@@ -3,7 +3,8 @@ import { parseXlsxFile } from './parse-xlsx.js';
 import { createState, mergeParsed, mergePasted, applyRoster, CHANG_SUBS } from './store.js';
 import { analyze, SEVERITY, SEV_ORDER } from './engine.js';
 import { loadSettings, saveSettings, loadRoster, saveRoster, parseRoster } from './settings.js';
-import { esc } from './util/text.js';
+import { esc, cleanInvisible } from './util/text.js';
+import { refineText } from './refine.js';
 import { tooltipHTML } from './ui/common.js';
 import { renderStudentView, updateFieldCard, studentListElement, studentTopElement } from './ui/student-view.js';
 import { renderClassView } from './ui/class-view.js';
@@ -26,6 +27,7 @@ export const app = {
   sort: 'no',
   filters: { sev: new Set(SEV_ORDER), category: '', area: '', showIgnored: false },
   editing: new Set(),
+  refining: new Set(), // '다듬은 예시'를 펼친 칸
   classOpts: { barField: '행발', expanded: null },
   ruleOpts: { ruleId: '' },
 };
@@ -219,6 +221,19 @@ document.addEventListener('click', (e) => {
       if (app.editing.has(key)) app.editing.delete(key); else app.editing.add(key);
       return render();
     }
+    case 'refine': {
+      const key = t.dataset.key;
+      if (app.refining.has(key)) app.refining.delete(key); else app.refining.add(key);
+      return render();
+    }
+    case 'refine-apply': {
+      const f = app.state.students.get(app.selected)?.field(t.dataset.key);
+      if (!f) return;
+      f.text = refineText(f.text).text;
+      app.refining.delete(t.dataset.key);
+      rerun(); render(); toast('다듬은 예시를 적용했어요. ‘되돌리기’로 원래 글로 돌아갈 수 있어요.');
+      return;
+    }
     case 'revert': {
       const f = app.state.students.get(app.selected)?.field(t.dataset.key);
       if (f && confirm('처음 불러온 글로 되돌릴까요? 고친 내용은 사라져요.')) { f.text = f.original; rerun(); render(); }
@@ -300,18 +315,6 @@ document.addEventListener('mouseover', (e) => {
   tip.style.top = (below + tip.offsetHeight > window.innerHeight ? r.top - tip.offsetHeight - 8 : below) + 'px';
 });
 
-/** 보이지 않는 문자 정리: NBSP·전각공백·탭 → 공백, 폭 없는 문자 제거, NFC 정규화, 앞뒤 공백 제거 */
-export function cleanInvisible(text) {
-  return text
-    .normalize('NFC')
-    .replace(new RegExp(`[${String.fromCharCode(0xa0, 0x3000, 9)}]`, "g"), " ")
-    .replace(new RegExp(`[${String.fromCharCode(0x200b, 0x200c, 0x200d, 0x2060, 0xfeff)}]`, "g"), "")
-    .replace(/\r\n?/g, '\n')
-    .replace(new RegExp(`[${String.fromCharCode(0x2028, 0x2029)}]`, 'g'), String.fromCharCode(10))
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/^\s+|\s+$/g, '');
-}
 
 let toastTimer;
 export function toast(msg) {
