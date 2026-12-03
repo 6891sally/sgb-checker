@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>생기부 점검 도우미</title>
+  <!-- 글꼴만 외부에서 불러옵니다. 학생 파일은 어디로도 전송되지 않아요. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; img-src 'self' data:">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1>생기부 점검 도우미</h1>
+      <span id="class-info" class="class-info"></span>
+    </div>
+    <p class="privacy">🔒 파일은 이 컴퓨터 밖으로 전송되지 않아요. 학생 글은 저장하지 않으며 새로고침하면 사라져요.</p>
+    <div class="actions">
+      <button id="btn-paste" type="button">📋 붙여넣기</button>
+      <button id="btn-settings" type="button">⚙ 설정·명렬표</button>
+      <button id="btn-print" type="button">🖨 인쇄용 보기</button>
+    </div>
+  </header>
+
+  <section id="drop" class="dropzone no-print" tabindex="0">
+    <div class="drop-inner">
+      <strong>나이스에서 내려받은 엑셀 파일을 여기에 끌어 놓으세요</strong>
+      <span>창의적 체험활동상황 · 교과학습발달상황 · 행동특성 및 종합의견 (.xlsx, .xls) — 여러 파일을 한 번에 넣을 수 있어요.</span>
+      <label class="file-btn">파일 고르기<input id="file-input" type="file" multiple accept=".xlsx,.xls,.pdf"></label>
+      <span class="hint">PDF는 실험 기능이에요.</span>
+    </div>
+    <ul id="file-list" class="file-list"></ul>
+  </section>
+
+  <section id="dashboard" class="dashboard no-print" hidden></section>
+
+  <nav id="tabs" class="tabs no-print" hidden>
+    <button type="button" data-tab="student" class="active">학생별 보기</button>
+    <button type="button" data-tab="class">반 전체 보기</button>
+    <button type="button" data-tab="rule">규칙별 보기</button>
+    <div id="filters" class="filters"></div>
+  </nav>
+
+  <main id="view" class="view no-print">
+    <div class="empty-guide">
+      <h2>사용 순서</h2>
+      <ol>
+        <li>나이스 → 학생생활 → 학교생활기록부 → 반별 출력에서 <b>엑셀</b>로 내려받아요.</li>
+        <li>파일을 위 상자에 끌어 놓아요. 번호를 기준으로 학생별로 합쳐져요.</li>
+        <li><b>설정·명렬표</b>에서 학년도·학기 기간과 학생 이름(번호 이름)을 확인해요.</li>
+        <li>학생별로 표시된 곳을 보고 <b>교사가 직접</b> 고쳐요. 이 도구는 문장을 대신 써 주지 않아요.</li>
+      </ol>
+      <p class="muted">정밀 맞춤법 검사는 나이스 입력칸 우클릭 → <b>맞춤법검사</b> 기능을 함께 쓰세요.</p>
+    </div>
+  </main>
+
+  <dialog id="dlg-settings" class="dialog"></dialog>
+  <dialog id="dlg-paste" class="dialog"></dialog>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="print-root" class="print-root"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

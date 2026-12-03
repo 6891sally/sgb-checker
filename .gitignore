@@ -1,0 +1,9 @@
+# 실제 학생 정보가 들어 있는 샘플 파일은 절대 올리지 않는다
+samples/
+*.xlsx
+*.xls
+*.pdf
+.claude/settings.local.json
+
+# 이 컴퓨터 전용 실행 설정
+.claude/
